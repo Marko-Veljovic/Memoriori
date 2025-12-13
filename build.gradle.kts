@@ -41,10 +41,7 @@ dependencies {
         intellijIdea(providers.gradleProperty("platformVersion"))
 
         bundledPlugins(
-            listOf(
-                "com.intellij.java",
-                "org.jetbrains.kotlin"
-            )
+            "org.jetbrains.kotlin"
         )
 
         testFramework(TestFrameworkType.Platform)

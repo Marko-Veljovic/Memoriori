@@ -1,41 +1,34 @@
 package com.github.markoveljovic.jetbrainshackaton.analysis.detectors
 
-import com.github.markoveljovic.jetbrainshackaton.analysis.detectors.util.isInsideLoop
 import com.github.markoveljovic.jetbrainshackaton.analysis.model.*
-import org.jetbrains.uast.*
+import com.github.markoveljovic.jetbrainshackaton.analysis.util.isInsideLoop
+import com.github.markoveljovic.jetbrainshackaton.analysis.util.location
+import com.intellij.psi.PsiFile
+import org.jetbrains.kotlin.psi.*
 
-class HotAllocationDetector : CandidateDetector {
+class HotAllocationDetector : Detector {
 
-    override fun visit(node: UElement): List<CandidateFinding> {
-        if (node !is UCallExpression) return emptyList()
-        if (!node.isInsideLoop()) return emptyList()
+    override fun detect(file: PsiFile): List<CandidateFinding> {
+        if (file !is KtFile) return emptyList()
 
-        val psi = node.sourcePsi ?: return emptyList()
-        val file = psi.containingFile ?: return emptyList()
-        val doc = file.viewProvider.document ?: return emptyList()
+        val findings = mutableListOf<CandidateFinding>()
 
-        val line = doc.getLineNumber(psi.textOffset) + 1
+        file.accept(object : KtTreeVisitorVoid() {
+            override fun visitCallExpression(expression: KtCallExpression) {
+                super.visitCallExpression(expression)
 
-        return listOf(
-            CandidateFinding(
-                type = FindingType.HOT_ALLOCATION,
-                patternId = "NEW_IN_LOOP",
-                snippet = node.asSourceString(),
-                language = when (node.sourcePsi?.language?.id) {
-                    "kotlin" -> Language.KOTLIN
-                    else -> Language.JAVA
+                if (expression.isInsideLoop()) {
+                    findings += CandidateFinding(
+                        type = FindingType.HOT_ALLOCATION,
+                        severity = Severity.MEDIUM,
+                        patternId = "ALLOCATION_IN_LOOP",
+                        snippet = expression.text,
+                        location = expression.location()
+                    )
                 }
-                ,
-                location = CodeLocation(
-                    filePath = file.virtualFile?.path ?: "<unknown>",
-                    line = line,
-                    column = 0
-                ),
-                contextHint = "Object is created inside a loop body"
-            )
-        )
-    }
+            }
+        })
 
-    override fun supportedTypes() =
-        setOf(FindingType.HOT_ALLOCATION)
+        return findings
+    }
 }
