@@ -1,6 +1,6 @@
 package com.github.markoveljovic.jetbrainshackaton
 
-class DetectMemoryLeaksAction : AiCodeAnalysisAction(
+class DetectMemoryLeaksAction : AICodeAnalysisAction(
     actionText = "🚰 Identify memory Leaks",
     dialogTitle = "🚰 Memory Leaks Analysis",
     emptySelectionMessage = "Please select some code first!"

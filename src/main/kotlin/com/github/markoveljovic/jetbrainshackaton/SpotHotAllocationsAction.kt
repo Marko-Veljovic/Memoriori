@@ -1,6 +1,6 @@
 package com.github.markoveljovic.jetbrainshackaton
 
-class SpotHotAllocationsAction : AiCodeAnalysisAction(
+class SpotHotAllocationsAction : AICodeAnalysisAction(
     actionText = "🔥 Spot Hot Allocations",
     dialogTitle = "🔥 Hot Allocation Analysis",
     emptySelectionMessage = "Please select some code first!"

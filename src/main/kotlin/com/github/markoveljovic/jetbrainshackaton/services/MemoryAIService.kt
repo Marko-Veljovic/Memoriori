@@ -1,7 +1,10 @@
-package com.github.markoveljovic.jetbrainshackaton
+package com.github.markoveljovic.jetbrainshackaton.services
 
-import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.RequestBody
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
@@ -32,7 +35,7 @@ class MemoryAIService {
                 JSONObject().put("role", "user").put("content", prompt)
             ))
 
-        val body = RequestBody.create(
+        val body = RequestBody.Companion.create(
             "application/json".toMediaType(),
             jsonBody.toString()
         )

@@ -1,11 +1,12 @@
 package com.github.markoveljovic.jetbrainshackaton
 
+import com.github.markoveljovic.jetbrainshackaton.services.MemoryAIService
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.ui.Messages
 
-abstract class AiCodeAnalysisAction(
+abstract class AICodeAnalysisAction(
     actionText: String,
     private val dialogTitle: String,
     private val emptySelectionMessage: String
