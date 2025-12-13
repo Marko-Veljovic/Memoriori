@@ -19,13 +19,22 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.ui.Messages
+import com.intellij.ui.JBColor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.awt.Color
+import java.awt.Cursor
+import java.awt.Font
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
+import javax.swing.Box
 import javax.swing.BoxLayout
 import javax.swing.JButton
+import javax.swing.JProgressBar
+import javax.swing.border.EmptyBorder
 
 
 class MyToolWindowFactory : ToolWindowFactory {
@@ -41,14 +50,38 @@ class MyToolWindowFactory : ToolWindowFactory {
 
     class MyToolWindow(private val toolWindow: ToolWindow) {
 
-        // ✅ STABILAN coroutine scope
+        // ✅ Stabilan, plugin-friendly coroutine scope
         private val scope = CoroutineScope(
             SupervisorJob() + Dispatchers.IO
         )
 
+        /*private fun installHoverEffect(button: JButton) {
+            val normalBg = button.background
+            val hoverBg = JBColor(
+                Color(108, 112, 126), // light theme
+                Color(60, 63, 65)     // dark theme
+            )
+
+            button.isFocusPainted = false
+            button.isBorderPainted = true
+            button.isRolloverEnabled = false
+
+            button.addMouseListener(object : MouseAdapter() {
+                override fun mouseEntered(e: MouseEvent) {
+                    button.background = hoverBg
+                }
+
+                override fun mouseExited(e: MouseEvent) {
+                    button.background = normalBg
+                }
+            })
+        }*/
+
+
         private fun runAction(
             dialogTitle: String,
-            promptBuilder: (String) -> String
+            promptBuilder: (String) -> String,
+            onFinish: () -> Unit
         ) {
             val project = toolWindow.project
 
@@ -57,6 +90,7 @@ class MyToolWindowFactory : ToolWindowFactory {
 
             if (editor == null) {
                 Messages.showErrorDialog(project, "No active editor.", "Error")
+                onFinish()
                 return
             }
 
@@ -71,23 +105,25 @@ class MyToolWindowFactory : ToolWindowFactory {
 
                     // 🔹 UI THREAD
                     ApplicationManager.getApplication().invokeLater {
-                        if (project.isDisposed) return@invokeLater
-
-                        Messages.showInfoMessage(
-                            project,
-                            result,
-                            dialogTitle
-                        )
+                        if (!project.isDisposed) {
+                            Messages.showInfoMessage(
+                                project,
+                                result,
+                                dialogTitle
+                            )
+                        }
+                        onFinish()
                     }
                 } catch (e: Exception) {
                     ApplicationManager.getApplication().invokeLater {
-                        if (project.isDisposed) return@invokeLater
-
-                        Messages.showErrorDialog(
-                            project,
-                            e.message ?: "Unexpected error",
-                            "AI Analysis Error"
-                        )
+                        if (!project.isDisposed) {
+                            Messages.showErrorDialog(
+                                project,
+                                e.message ?: "Unexpected error",
+                                "AI Analysis Error"
+                            )
+                        }
+                        onFinish()
                     }
                 }
             }
@@ -95,26 +131,80 @@ class MyToolWindowFactory : ToolWindowFactory {
 
         fun getContent() = JBPanel<JBPanel<*>>().apply {
             layout = BoxLayout(this, BoxLayout.Y_AXIS)
+            border = EmptyBorder(12, 12, 12, 12)
 
-            add(JBLabel("Memory AI Analyzer"))
+            val subtitle = JBLabel(
+                "<html><body style='color: gray;'>Analyze memory behavior of the current file using AI</body></html>"
+            )
 
-            add(JButton("Spot Hot Allocations").apply {
-                addActionListener {
-                    runAction(
-                        dialogTitle = "🔥 Hot Allocation Analysis",
-                        promptBuilder = Prompts::hotAllocPrompt
-                    )
+            // ===== BUTTONS =====
+            val hotAllocBtn = JButton("Spot Hot Allocations").apply {
+                toolTipText = "Find allocation hotspots and memory-intensive code paths"
+
+                // IntelliJ-native stil
+                putClientProperty("JButton.buttonType", "borderless")
+
+                // Mali, ali jasan feedback
+                cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+                isFocusable = false
+                border = EmptyBorder(6, 8, 6, 8)
+            }
+
+            val leakBtn = JButton("Detect Memory Leaks").apply {
+                toolTipText = "Detect potential memory leaks and object lifetime issues"
+
+                putClientProperty("JButton.buttonType", "borderless")
+                cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+                isFocusable = false
+                border = EmptyBorder(6, 8, 6, 8)
+            }
+
+            //installHoverEffect(hotAllocBtn)
+            //installHoverEffect(leakBtn)
+
+
+            // ===== PROGRESS BAR =====
+            val progressBar = JProgressBar().apply {
+                isIndeterminate = true
+                isVisible = false
+            }
+
+            fun setLoading(loading: Boolean) {
+                hotAllocBtn.isEnabled = !loading
+                leakBtn.isEnabled = !loading
+                progressBar.isVisible = loading
+            }
+
+            hotAllocBtn.addActionListener {
+                setLoading(true)
+                runAction(
+                    dialogTitle = "Hot Allocation Analysis",
+                    promptBuilder = Prompts::hotAllocPrompt
+                ) {
+                    setLoading(false)
                 }
-            })
+            }
 
-            add(JButton("Detect Memory Leaks").apply {
-                addActionListener {
-                    runAction(
-                        dialogTitle = "🚰 Memory Leaks Analysis",
-                        promptBuilder = Prompts::leakPrompt
-                    )
+            leakBtn.addActionListener {
+                setLoading(true)
+                runAction(
+                    dialogTitle = "Memory Leaks Analysis",
+                    promptBuilder = Prompts::leakPrompt
+                ) {
+                    setLoading(false)
                 }
-            })
+            }
+
+            // ===== LAYOUT =====
+            add(subtitle)
+
+            add(Box.createVerticalStrut(16))
+            add(hotAllocBtn)
+            add(Box.createVerticalStrut(8))
+            add(leakBtn)
+
+            add(Box.createVerticalStrut(16))
+            add(progressBar)
         }
     }
 }
