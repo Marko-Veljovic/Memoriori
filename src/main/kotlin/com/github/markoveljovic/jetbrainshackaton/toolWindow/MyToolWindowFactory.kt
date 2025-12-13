@@ -10,6 +10,7 @@ import com.intellij.ui.components.JBPanel
 import com.intellij.ui.content.ContentFactory
 import com.github.markoveljovic.jetbrainshackaton.MyBundle
 import com.github.markoveljovic.jetbrainshackaton.services.MyProjectService
+import javax.swing.BoxLayout
 import javax.swing.JButton
 
 
@@ -29,17 +30,19 @@ class MyToolWindowFactory : ToolWindowFactory {
 
     class MyToolWindow(toolWindow: ToolWindow) {
 
-        private val service = toolWindow.project.service<MyProjectService>()
-
         fun getContent() = JBPanel<JBPanel<*>>().apply {
-            val label = JBLabel(MyBundle.message("randomLabel", "?"))
+            layout = BoxLayout(this, BoxLayout.Y_AXIS)
 
-            add(label)
-            add(JButton(MyBundle.message("shuffle")).apply {
+            add(JBLabel("Memory AI Analyzer"))
+
+            add(JButton("Analyze current file").apply {
                 addActionListener {
-                    label.text = MyBundle.message("randomLabel", service.getRandomNumber())
+                    // trigger AnalyzeMemoryHotspotsAction
                 }
             })
+
+            add(JButton("Clear results"))
         }
     }
+
 }

@@ -25,6 +25,18 @@
         </action>
 
     </actions>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow
+                id="MemoryAI"
+                anchor="right"
+                icon="images/fire_icon.svg"
+                factoryClass="com.github.markoveljovic.jetbrainshackaton.toolWindow.MyToolWindowFactory"
+                canCloseContents="false"
+                secondary="false"/>
+    </extensions>
+
+
 </idea-plugin>
 
 
