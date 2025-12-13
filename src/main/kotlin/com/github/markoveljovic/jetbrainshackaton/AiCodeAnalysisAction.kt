@@ -25,7 +25,7 @@ abstract class AiCodeAnalysisAction(
             return
         }
 
-        val selected = editor.selectionModel.selectedText
+        val selected = editor.document.getText()
         if (selected.isNullOrBlank()) {
             Messages.showWarningDialog(project, emptySelectionMessage, "Warning")
             return
