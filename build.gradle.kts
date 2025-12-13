@@ -161,7 +161,6 @@ intellijPlatformTesting {
 
 tasks {
     runIde {
-        environment("OPENAI_API_KEY", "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")
+        environment("OPENAI_API_KEY", System.getenv("OPENAI_API_KEY"))
     }
 }
-
