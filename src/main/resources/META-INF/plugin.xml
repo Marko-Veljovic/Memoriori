@@ -4,12 +4,21 @@
     <name>JetbrainsHackaton</name>
     <vendor>marko-veljovic</vendor>
 
+
     <depends>com.intellij.modules.platform</depends>
 
     <resource-bundle>messages.MyBundle</resource-bundle>
 
-    <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="com.github.markoveljovic.jetbrainshackaton.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="com.github.markoveljovic.jetbrainshackaton.startup.MyProjectActivity" />
-    </extensions>
+    <actions>
+        <action id="SpotHotAllocations"
+                class="com.github.markoveljovic.jetbrainshackaton.SpotHotAllocationsAction"
+                text="🔥 Spot Hot Allocations"
+                description="Identify memory-heavy allocations.">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>
+
+
+
+

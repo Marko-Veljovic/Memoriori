@@ -31,6 +31,8 @@ repositories {
 
 // Dependencies are managed with Gradle version catalog - read more: https://docs.gradle.org/current/userguide/version_catalogs.html
 dependencies {
+    implementation("org.json:json:20231013")
+    implementation("ai.koog:koog-agents:0.5.4")
     testImplementation(libs.junit)
     testImplementation(libs.opentest4j)
 
@@ -156,3 +158,10 @@ intellijPlatformTesting {
         }
     }
 }
+
+tasks {
+    runIde {
+        environment("OPENAI_API_KEY", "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")
+    }
+}
+
