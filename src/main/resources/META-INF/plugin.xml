@@ -30,7 +30,7 @@
         <toolWindow
                 id="MemoryAI"
                 anchor="right"
-                icon="images/fire_icon.svg"
+                icon="images/logo.svg"
                 factoryClass="com.github.markoveljovic.jetbrainshackaton.toolWindow.MyToolWindowFactory"
                 canCloseContents="false"
                 secondary="false"/>

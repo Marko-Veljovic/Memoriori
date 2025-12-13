@@ -40,17 +40,17 @@ dependencies {
     intellijPlatform {
         intellijIdea(providers.gradleProperty("platformVersion"))
 
-        // Plugin Dependencies. Uses `platformBundledPlugins` property from the gradle.properties file for bundled IntelliJ Platform plugins.
-        bundledPlugins(providers.gradleProperty("platformBundledPlugins").map { it.split(',') })
-
-        // Plugin Dependencies. Uses `platformPlugins` property from the gradle.properties file for plugin from JetBrains Marketplace.
-        plugins(providers.gradleProperty("platformPlugins").map { it.split(',') })
-
-        // Module Dependencies. Uses `platformBundledModules` property from the gradle.properties file for bundled IntelliJ Platform modules.
-        bundledModules(providers.gradleProperty("platformBundledModules").map { it.split(',') })
+        bundledPlugins(
+            listOf(
+                "com.intellij.java",
+                "org.jetbrains.kotlin"
+            )
+        )
 
         testFramework(TestFrameworkType.Platform)
     }
+
+
 }
 
 // Configure IntelliJ Platform Gradle Plugin - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-extension.html
@@ -161,7 +161,7 @@ intellijPlatformTesting {
 
 tasks {
     runIde {
-        environment("OPENAI_API_KEY", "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")
+        environment("OPENAI_API_KEY", System.getenv("OPENAI_API_KEY") ?: "")
     }
 }
 
