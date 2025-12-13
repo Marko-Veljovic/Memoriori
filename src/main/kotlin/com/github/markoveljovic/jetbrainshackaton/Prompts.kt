@@ -10,7 +10,7 @@ object Prompts {
         - reallocation hotspots
         - patterns that waste memory
 
-        For each hotspot explain WHY it is heavy and HOW to optimize.
+        For each hotspot explain WHY it is heavy and HOW to optimize. Summarise the answer in no more than 50 words of body text and suggested improved code.
 
         CODE:
         $code
