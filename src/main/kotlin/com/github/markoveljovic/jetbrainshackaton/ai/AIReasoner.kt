@@ -28,7 +28,13 @@ class AIReasoner(
         1. Why this pattern is problematic
         2. What performance or memory risks it introduces
         3. How the code can be improved or refactored
-
+        
+        IMPORTANT:
+        - Respond ONLY in the following format:
+          Line <number>
+        - If multiple issues exist, list each on a new line.
+        - If no issues exist, respond with an empty response.
+        
         Keep the explanation concise and actionable.
         """.trimIndent()
     }

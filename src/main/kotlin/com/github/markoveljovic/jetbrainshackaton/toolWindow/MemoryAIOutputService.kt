@@ -15,6 +15,19 @@ class MemoryAIOutputService(private val project: Project) {
         this.outputArea = area
     }
 
+    fun append(text: String) {
+        val area = outputArea ?: return
+
+        if (SwingUtilities.isEventDispatchThread()) {
+            area.append(text)
+        } else {
+            SwingUtilities.invokeLater {
+                area.append(text)
+            }
+        }
+    }
+
+
     fun setText(text: String) {
         val area = outputArea
         if (area == null) {

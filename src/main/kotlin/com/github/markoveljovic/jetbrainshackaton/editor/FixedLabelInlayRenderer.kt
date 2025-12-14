@@ -39,11 +39,15 @@ class FixedLabelInlayRenderer(
     private fun colorFor(type: IssueType): Color = when (type) {
         IssueType.HOTSPOT -> JBColor(
             Color(221, 87, 28),   // light theme red
-            Color(252, 106, 3)    // dark theme red
+            Color(252, 106, 3)      // dark theme red
         )
         IssueType.LEAK -> JBColor(
             Color(30, 136, 229),  // light theme blue
-            Color(100, 181, 246)  // dark theme blue
+            Color(100, 181, 246)    // dark theme blue
+        )
+        IssueType.GHOST -> JBColor(
+            Color(171,255,50),    // dark theme green
+            Color(140,255,50)       // light theme green
         )
     }
 }

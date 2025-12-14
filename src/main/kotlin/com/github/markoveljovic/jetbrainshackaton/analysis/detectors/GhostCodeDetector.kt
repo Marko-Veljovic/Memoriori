@@ -5,6 +5,8 @@ import com.github.markoveljovic.jetbrainshackaton.analysis.util.lineNumber
 import com.intellij.psi.PsiFile
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.*
+import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
+import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
 
 class GhostCodeDetector : Detector {
 
@@ -15,44 +17,57 @@ class GhostCodeDetector : Detector {
 
         file.accept(object : KtTreeVisitorVoid() {
 
-            /* ---------------------------------------------------
-             * 1️⃣ Unused local variables (heuristic)
-             * --------------------------------------------------- */
             override fun visitProperty(property: KtProperty) {
                 super.visitProperty(property)
 
-                if (property.isLocal &&
-                    property.initializer != null &&
-                    property.nameIdentifier != null
-                ) {
-                    val name = property.name ?: return
-                    val scopeText = property.parent.text
+                if (!property.isLocal) return
+                val name = property.name ?: return
+                val block = property.getParentOfType<KtBlockExpression>(true) ?: return
 
-                    val occurrences = Regex("\\b$name\\b").findAll(scopeText).count()
+                val usages = block.collectDescendantsOfType<KtNameReferenceExpression> { ref ->
+                    ref.getReferencedName() == name &&
+                            ref.getParentOfType<KtProperty>(true) != property
+                }
 
-                    if (occurrences <= 1) {
+                if (usages.isEmpty()) {
+                    findings += finding(
+                        file,
+                        property,
+                        "unused-local-variable",
+                        Severity.LOW
+                    )
+                }
+
+                var outer = block.getParentOfType<KtBlockExpression>(true)
+                while (outer != null) {
+                    val shadowed = outer.statements
+                        .filterIsInstance<KtProperty>()
+                        .any { it.isLocal && it.name == name }
+
+                    if (shadowed) {
                         findings += finding(
                             file,
                             property,
-                            "unused-local-variable",
+                            "shadowed-declaration",
                             Severity.LOW
                         )
+                        break
                     }
+                    outer = outer.getParentOfType(true)
                 }
             }
 
-
-            /* ---------------------------------------------------
-             * 2️⃣ Unused private functions (heuristic)
-             * --------------------------------------------------- */
             override fun visitNamedFunction(function: KtNamedFunction) {
                 super.visitNamedFunction(function)
 
                 if (!function.hasModifier(KtTokens.PRIVATE_KEYWORD)) return
                 val name = function.name ?: return
 
-                val fileText = file.text
-                if (fileText.indexOf(name) == fileText.lastIndexOf(name)) {
+                val calls = file.collectDescendantsOfType<KtCallExpression> {
+                    it.calleeExpression?.text == name
+                }
+
+                if (calls.isEmpty()) {
                     findings += finding(
                         file,
                         function,
@@ -62,9 +77,6 @@ class GhostCodeDetector : Detector {
                 }
             }
 
-            /* ---------------------------------------------------
-             * 3️⃣ Dead code blocks
-             * --------------------------------------------------- */
             override fun visitIfExpression(expression: KtIfExpression) {
                 super.visitIfExpression(expression)
 
@@ -89,9 +101,6 @@ class GhostCodeDetector : Detector {
                 }
             }
 
-            /* ---------------------------------------------------
-             * 4️⃣ Abandoned listeners / callbacks
-             * --------------------------------------------------- */
             override fun visitCallExpression(expression: KtCallExpression) {
                 super.visitCallExpression(expression)
 
@@ -113,38 +122,10 @@ class GhostCodeDetector : Detector {
                 }
             }
 
-            /* ---------------------------------------------------
-             * 5️⃣ Shadowed / legacy declarations
-             * --------------------------------------------------- */
-            override fun visitNamedDeclaration(declaration: KtNamedDeclaration) {
-                super.visitNamedDeclaration(declaration)
-
-                val name = declaration.name ?: return
-                val parent = declaration.parent
-
-                if (parent is KtBlockExpression) {
-                    val sameNames = parent.statements
-                        .filterIsInstance<KtNamedDeclaration>()
-                        .count { it.name == name }
-
-                    if (sameNames > 1) {
-                        findings += finding(
-                            file,
-                            declaration,
-                            "shadowed-declaration",
-                            Severity.LOW
-                        )
-                    }
-                }
-            }
-
-            /* ---------------------------------------------------
-             * 6️⃣ Zombie references (long-lived objects)
-             * --------------------------------------------------- */
             override fun visitObjectDeclaration(declaration: KtObjectDeclaration) {
                 super.visitObjectDeclaration(declaration)
 
-                if (declaration.isCompanion() || declaration.isObjectLiteral()) {
+                if (!declaration.isObjectLiteral()) {
                     findings += finding(
                         file,
                         declaration,
@@ -163,8 +144,8 @@ class GhostCodeDetector : Detector {
         element: KtElement,
         patternId: String,
         severity: Severity
-    ): CandidateFinding {
-        return CandidateFinding(
+    ): CandidateFinding =
+        CandidateFinding(
             type = FindingType.GHOST_CODE,
             severity = severity,
             patternId = patternId,
@@ -174,5 +155,4 @@ class GhostCodeDetector : Detector {
                 line = element.lineNumber()
             )
         )
-    }
 }

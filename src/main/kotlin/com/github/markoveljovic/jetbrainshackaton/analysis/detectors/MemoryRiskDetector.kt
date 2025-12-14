@@ -5,6 +5,8 @@ import com.github.markoveljovic.jetbrainshackaton.analysis.util.lineNumber
 import com.intellij.psi.PsiFile
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.*
+import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
+import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
 
 class MemoryRiskDetector : Detector {
 
@@ -15,25 +17,27 @@ class MemoryRiskDetector : Detector {
 
         file.accept(object : KtTreeVisitorVoid() {
 
-            /* ---------------------------------------------------
-             * 1️⃣ Growing collections
-             * 4️⃣ Unbounded coroutine scopes
-             * --------------------------------------------------- */
             override fun visitProperty(property: KtProperty) {
                 super.visitProperty(property)
 
-                val typeText = property.typeReference?.text ?: ""
+                if (property.isLocal) return
 
-                val riskyCollections = listOf(
-                    "MutableList",
-                    "ArrayList",
-                    "MutableMap",
-                    "HashMap"
-                )
+                val init = property.initializer
+                val typeText = property.typeReference?.text.orEmpty()
 
-                if (riskyCollections.any { typeText.contains(it) } &&
-                    !property.isLocal
-                ) {
+                val isMutableCollection =
+                    typeText.contains("Mutable") ||
+                            typeText.contains("List") ||
+                            typeText.contains("Map") ||
+                            init is KtCallExpression &&
+                            init.calleeExpression?.text in setOf(
+                        "mutableListOf",
+                        "arrayListOf",
+                        "hashMapOf",
+                        "mutableMapOf"
+                    )
+
+                if (isMutableCollection) {
                     findings += finding(
                         file,
                         property,
@@ -42,10 +46,19 @@ class MemoryRiskDetector : Detector {
                     )
                 }
 
-                val initializer = property.initializer?.text ?: return
+                if (init is KtNameReferenceExpression &&
+                    init.getReferencedName() == "GlobalScope"
+                ) {
+                    findings += finding(
+                        file,
+                        property,
+                        "unbounded-coroutine-scope",
+                        Severity.HIGH
+                    )
+                }
 
-                if (initializer.contains("GlobalScope") ||
-                    initializer.contains("CoroutineScope")
+                if (init is KtCallExpression &&
+                    init.calleeExpression?.text == "CoroutineScope"
                 ) {
                     findings += finding(
                         file,
@@ -56,21 +69,18 @@ class MemoryRiskDetector : Detector {
                 }
             }
 
-            /* ---------------------------------------------------
-             * 2️⃣ Listeners / observers never removed
-             * --------------------------------------------------- */
             override fun visitCallExpression(expression: KtCallExpression) {
                 super.visitCallExpression(expression)
 
                 val callee = expression.calleeExpression?.text ?: return
-                val addCalls = listOf(
+                val suspicious = listOf(
                     "addListener",
                     "addObserver",
                     "observe",
                     "register"
                 )
 
-                if (addCalls.any { callee.contains(it, ignoreCase = true) }) {
+                if (suspicious.any { callee.contains(it, ignoreCase = true) }) {
                     findings += finding(
                         file,
                         expression,
@@ -80,13 +90,12 @@ class MemoryRiskDetector : Detector {
                 }
             }
 
-            /* ---------------------------------------------------
-             * 3️⃣ Static-like references
-             * --------------------------------------------------- */
             override fun visitObjectDeclaration(declaration: KtObjectDeclaration) {
                 super.visitObjectDeclaration(declaration)
 
-                if (declaration.isCompanion() || declaration.isObjectLiteral()) {
+                // hvata: object X {}, companion object {}
+                // ignoriše: object : Interface {}
+                if (!declaration.isObjectLiteral()) {
                     findings += finding(
                         file,
                         declaration,
@@ -96,23 +105,18 @@ class MemoryRiskDetector : Detector {
                 }
             }
 
-            /* ---------------------------------------------------
-             * 5️⃣ Background tasks without lifecycle
-             * --------------------------------------------------- */
             override fun visitNamedFunction(function: KtNamedFunction) {
                 super.visitNamedFunction(function)
 
-                val bodyText = function.bodyExpression?.text ?: return
-                val riskyCalls = listOf(
-                    "launch",
-                    "async",
-                    "thread",
-                    "Timer"
-                )
+                if (function.hasModifier(KtTokens.SUSPEND_KEYWORD)) return
+                val body = function.bodyExpression ?: return
 
-                if (riskyCalls.any { bodyText.contains(it) } &&
-                    !function.hasModifier(KtTokens.SUSPEND_KEYWORD)
-                ) {
+                val launches = body.collectDescendantsOfType<KtCallExpression> {
+                    val callee = it.calleeExpression?.text
+                    callee == "launch" || callee == "async"
+                }
+
+                if (launches.isNotEmpty()) {
                     findings += finding(
                         file,
                         function,
@@ -131,8 +135,8 @@ class MemoryRiskDetector : Detector {
         element: KtElement,
         patternId: String,
         severity: Severity
-    ): CandidateFinding {
-        return CandidateFinding(
+    ): CandidateFinding =
+        CandidateFinding(
             type = FindingType.MEMORY_RISK,
             severity = severity,
             patternId = patternId,
@@ -142,5 +146,4 @@ class MemoryRiskDetector : Detector {
                 line = element.lineNumber()
             )
         )
-    }
 }
