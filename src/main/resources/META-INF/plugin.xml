@@ -21,7 +21,7 @@
                 secondary="false"/>
 
         <!-- Java inspection -->
-        <localInspection
+        <!--<localInspection
                 language="JAVA"
                 shortName="InnerClassOuterLeak"
                 displayName="Task captures enclosing instance; may leak"
@@ -31,7 +31,7 @@
                 level="WARNING"
                 implementationClass="com.github.markoveljovic.jetbrainshackaton.analysis.detectors.InnerClassOuterLeakInspection"/>
 
-        <!-- Kotlin inspection -->
+        Kotlin inspection
         <localInspection
                 language="kotlin"
                 shortName="MemoryRisk"
@@ -40,7 +40,7 @@
                 groupName="Memory Safety"
                 enabledByDefault="true"
                 level="WARNING"
-                implementationClass="com.github.markoveljovic.jetbrainshackaton.analysis.detectors.MemoryRiskInspection"/>
+                implementationClass="com.github.markoveljovic.jetbrainshackaton.analysis.detectors.MemoryRiskInspection"/>-->
 
     </extensions>
 </idea-plugin>

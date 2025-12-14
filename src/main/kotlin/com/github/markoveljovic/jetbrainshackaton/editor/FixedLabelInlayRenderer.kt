@@ -46,8 +46,8 @@ class FixedLabelInlayRenderer(
             Color(100, 181, 246)    // dark theme blue
         )
         IssueType.GHOST -> JBColor(
-            Color(171,255,50),    // dark theme green
-            Color(140,255,50)       // light theme green
+            Color(80,160,20),     // light theme green
+            Color(122,200,42)       // dark theme green
         )
     }
 }

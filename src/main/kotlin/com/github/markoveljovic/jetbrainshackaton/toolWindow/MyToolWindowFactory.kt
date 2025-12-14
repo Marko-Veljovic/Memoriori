@@ -21,6 +21,7 @@ import com.intellij.psi.PsiDocumentManager
 import com.intellij.ui.components.ActionLink
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
+import com.intellij.util.ui.JBFont
 import java.awt.BorderLayout
 import javax.swing.JCheckBox
 
@@ -68,9 +69,16 @@ class MyToolWindowFactory : ToolWindowFactory {
                 progressBar.isVisible = loading
             }
 
-            val outputArea = JBTextArea()
-            outputArea.isEditable = false
+            val outputArea = JBTextArea().apply {
+                isEditable = false
+                lineWrap = true
+                wrapStyleWord = true
+                border = EmptyBorder(8, 10, 8, 10) // top, left, bottom, right
+                font = JBFont.regular().biggerOn(1f)
+            }
+
             val scrollPane = JBScrollPane(outputArea)
+
 
             // Attach the tool window's output area to a project service so other components can write to it
             project.getService(MemoryAIOutputService::class.java)?.attach(outputArea)
@@ -127,6 +135,7 @@ class MyToolWindowFactory : ToolWindowFactory {
             // ===== LAYOUT =====
             add(subtitle)
 
+            add(Box.createVerticalStrut(16))
             add(hotAllocCheck)
             add(leakCheck)
             add(ghostCheck)
@@ -135,6 +144,7 @@ class MyToolWindowFactory : ToolWindowFactory {
             add(progressBar)
 
             add(analyzeLink, BorderLayout.NORTH)
+            add(Box.createVerticalStrut(16))
             add(scrollPane, BorderLayout.CENTER)
         }
     }
