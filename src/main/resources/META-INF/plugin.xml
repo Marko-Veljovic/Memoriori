@@ -1,12 +1,13 @@
-<!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
-    <id>com.github.markoveljovic.jetbrainshackaton</id>
-    <name>JetbrainsHackaton</name>
-    <vendor>marko-veljovic</vendor>
+<id>com.github.markoveljovic.jetbrainshackaton</id>
+<name>JetbrainsHackaton</name>
+<version>0.0.1</version>
 
-    <depends>com.intellij.modules.platform</depends>
+<depends>com.intellij.modules.platform</depends>
+<depends>com.intellij.modules.java</depends>
 
-    <resource-bundle>messages.MyBundle</resource-bundle>
+<!-- SOFT dependency -->
+<depends optional="true">org.jetbrains.kotlin</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <toolWindow
@@ -18,6 +19,27 @@
                 secondary="false"/>
     </extensions>
 
+    <!-- Java inspection: flags tasks that capture enclosing instance (potential leaks) -->
+    <localInspection
+            language="JAVA"
+            shortName="InnerClassOuterLeak"
+            displayName="Task captures enclosing instance; may leak"
+            groupPath="Inspections"
+            groupName="Memory Safety"
+            enabledByDefault="true"
+            level="WARNING"
+            implementationClass="com.github.markoveljovic.jetbrainshackaton.analysis.detectors.InnerClassOuterLeakInspection"/>
+
+    <!-- Kotlin inspection: mirrors MemoryRiskDetector heuristics for live highlighting -->
+    <localInspection
+            language="kotlin"
+            shortName="MemoryRisk"
+            displayName="Potential memory risk"
+            groupPath="Inspections"
+            groupName="Memory Safety"
+            enabledByDefault="true"
+            level="WARNING"
+            implementationClass="com.github.markoveljovic.jetbrainshackaton.analysis.detectors.MemoryRiskInspection"/>
 
 </idea-plugin>
 
