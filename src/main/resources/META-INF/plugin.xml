@@ -8,24 +8,6 @@
 
     <resource-bundle>messages.MyBundle</resource-bundle>
 
-    <actions>
-        <action
-                id="SpotHotAllocations"
-                class="com.github.markoveljovic.jetbrainshackaton.SpotHotAllocationsAction"
-                text="🔥 Spot Hot Allocations"
-                description="Identify memory-heavy allocation hotspots in the selected code.">
-            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
-        </action>
-        <action
-                id="DetectMemoryLeaks"
-                class="com.github.markoveljovic.jetbrainshackaton.DetectMemoryLeaksAction"
-                text="🚰 Detect Memory Leaks"
-                description="Detect suspicious object retention and memory leak patterns.">
-            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
-        </action>
-
-    </actions>
-
     <extensions defaultExtensionNs="com.intellij">
         <toolWindow
                 id="Memoriori"

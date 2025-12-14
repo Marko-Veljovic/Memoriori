@@ -14,6 +14,14 @@ object Prompts {
 
         CODE:
         $code
+        
+        IMPORTANT:
+        - Respond ONLY in the following format:
+          Line <number>: <short explanation>
+        - If multiple issues exist, list each on a new line.
+        - If no issues exist, respond with an empty response.
+        - Do NOT include code blocks or additional text.
+
     """.trimIndent()
 
     fun leakPrompt(code: String) = """
@@ -29,6 +37,14 @@ object Prompts {
 
         CODE:
         $code
+        
+        IMPORTANT:
+        - Respond ONLY in the following format:
+          Line <number>: <short explanation>
+        - If multiple issues exist, list each on a new line.
+        - If no issues exist, respond with an empty response.
+        - Do NOT include code blocks or additional text.
+
     """.trimIndent()
 
     fun ghostPrompt(code: String) = """
@@ -43,5 +59,13 @@ object Prompts {
 
         CODE:
         $code
+        
+        IMPORTANT:
+        - Respond ONLY in the following format:
+          Line <number>: <short explanation>
+        - If multiple issues exist, list each on a new line.
+        - If no issues exist, respond with an empty response.
+        - Do NOT include code blocks or additional text.
+
     """.trimIndent()
 }
