@@ -7,9 +7,9 @@
 ## Template ToDo list
 - [x] Create a new [IntelliJ Platform Plugin Template][template] project.
 - [ ] Get familiar with the [template documentation][template].
-- [ ] Adjust the [pluginGroup](./gradle.properties) and [pluginName](./gradle.properties), as well as the [id](./src/main/resources/META-INF/plugin.xml) and [sources package](./src/main/kotlin).
-- [ ] Adjust the plugin description in `README` (see [Tips][docs:plugin-description])
-- [ ] Review the [Legal Agreements](https://plugins.jetbrains.com/docs/marketplace/legal-agreements.html?from=IJPluginTemplate).
+- [x] Adjust the [pluginGroup](./gradle.properties) and [pluginName](./gradle.properties), as well as the [id](./src/main/resources/META-INF/plugin.xml) and [sources package](./src/main/kotlin).
+- [x] Adjust the plugin description in `README` (see [Tips][docs:plugin-description])
+- [x] Review the [Legal Agreements](https://plugins.jetbrains.com/docs/marketplace/legal-agreements.html?from=IJPluginTemplate).
 - [ ] [Publish a plugin manually](https://plugins.jetbrains.com/docs/intellij/publishing-plugin.html?from=IJPluginTemplate) for the first time.
 - [ ] Set the `MARKETPLACE_ID` in the above README badges. You can obtain it once the plugin is published to JetBrains Marketplace.
 - [ ] Set the [Plugin Signing](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html?from=IJPluginTemplate) related [secrets](https://github.com/JetBrains/intellij-platform-plugin-template#environment-variables).
@@ -18,11 +18,26 @@
 - [ ] Configure the [CODECOV_TOKEN](https://docs.codecov.com/docs/quick-start) secret for automated test coverage reports on PRs
 
 <!-- Plugin description -->
-This Fancy IntelliJ Platform Plugin is going to be your implementation of the brilliant ideas that you have.
 
-This specific section is a source for the [plugin.xml](/src/main/resources/META-INF/plugin.xml) file which will be extracted by the [Gradle](/build.gradle.kts) during the build process.
+**AI-Assisted Memory Analysis Plugin**
 
-To keep everything working, do not remove `<!-- ... -->` sections. 
+An IntelliJ IDEA plugin that performs static memory analysis on Kotlin code
+and augments detected issues with on-demand AI explanations.
+
+### Key Features
+- Detects hot allocations, memory leaks, and ghost references
+- Highlights issues directly in the editor using inline annotations
+- Click annotations to receive detailed AI-powered explanations
+- Non-blocking, IDE-safe analysis pipeline
+
+### Analysis Branches
+- **Hot Allocations** – detects allocation hotspots causing GC pressure
+- **Memory Leaks** – identifies object lifetime and ownership issues
+- **Ghost References** – finds hidden references preventing GC
+
+Designed to combine deterministic static analysis with contextual AI reasoning
+for a smoother developer experience.
+
 <!-- Plugin description end -->
 
 ## Installation
