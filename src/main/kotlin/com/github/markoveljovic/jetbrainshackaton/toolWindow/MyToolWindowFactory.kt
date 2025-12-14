@@ -1,6 +1,7 @@
 package com.github.markoveljovic.jetbrainshackaton.toolWindow
 
 import com.github.markoveljovic.jetbrainshackaton.analysis.controller.AnalysisController
+import com.intellij.openapi.components.service
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.SimpleToolWindowPanel
@@ -24,6 +25,9 @@ class MyToolWindowFactory : ToolWindowFactory {
         outputArea.isEditable = false
 
         val scrollPane = JBScrollPane(outputArea)
+
+        // Attach the tool window's output area to a project service so other components can write to it
+        project.getService(MemoryAIOutputService::class.java)?.attach(outputArea)
 
         val analyzeLink = ActionLink("▶ Analyze current file") {
             outputArea.text = ""

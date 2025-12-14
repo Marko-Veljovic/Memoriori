@@ -4,6 +4,7 @@
 <version>0.0.1</version>
 
 <depends>com.intellij.modules.platform</depends>
+<depends>com.intellij.modules.java</depends>
 
 <!-- SOFT dependency -->
 <depends optional="true">org.jetbrains.kotlin</depends>
@@ -16,6 +17,28 @@
             factoryClass="com.github.markoveljovic.jetbrainshackaton.toolWindow.MyToolWindowFactory"
             canCloseContents="false"
             secondary="false"/>
+
+    <!-- Java inspection: flags tasks that capture enclosing instance (potential leaks) -->
+    <localInspection
+            language="JAVA"
+            shortName="InnerClassOuterLeak"
+            displayName="Task captures enclosing instance; may leak"
+            groupPath="Inspections"
+            groupName="Memory Safety"
+            enabledByDefault="true"
+            level="WARNING"
+            implementationClass="com.github.markoveljovic.jetbrainshackaton.analysis.detectors.InnerClassOuterLeakInspection"/>
+
+    <!-- Kotlin inspection: mirrors MemoryRiskDetector heuristics for live highlighting -->
+    <localInspection
+            language="kotlin"
+            shortName="MemoryRisk"
+            displayName="Potential memory risk"
+            groupPath="Inspections"
+            groupName="Memory Safety"
+            enabledByDefault="true"
+            level="WARNING"
+            implementationClass="com.github.markoveljovic.jetbrainshackaton.analysis.detectors.MemoryRiskInspection"/>
 </extensions>
 </idea-plugin>
 
