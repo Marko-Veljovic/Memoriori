@@ -4,7 +4,7 @@
     <ExternalSystemSettings>
       <option name="env">
         <map>
-          <entry key="OPENAI_API_KEY " value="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" />
+          <entry key="OPENAI_API_KEY" value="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" />
         </map>
       </option>
       <option name="executionName" />
@@ -23,11 +23,8 @@
     </ExternalSystemSettings>
     <ExternalSystemDebugServerProcess>false</ExternalSystemDebugServerProcess>
     <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
-    <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
     <DebugAllEnabled>false</DebugAllEnabled>
     <RunAsTest>false</RunAsTest>
-    <GradleProfilingDisabled>false</GradleProfilingDisabled>
-    <GradleCoverageDisabled>false</GradleCoverageDisabled>
     <method v="2" />
   </configuration>
 </component>

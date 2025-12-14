@@ -6,12 +6,15 @@ import com.intellij.psi.PsiFile
 
 class AnalysisPipeline {
 
-    private val detectors: List<Detector> = listOf(
+    private val detectors = listOf(
         HotAllocationDetector(),
         GhostCodeDetector(),
         MemoryRiskDetector()
     )
 
-    fun analyze(file: PsiFile): List<CandidateFinding> =
-        detectors.flatMap { it.detect(file) }
+    fun run(file: PsiFile): List<CandidateFinding> {
+        return detectors.flatMap { detector ->
+            detector.detect(file)
+        }
+    }
 }

@@ -1,27 +1,19 @@
 package com.github.markoveljovic.jetbrainshackaton.analysis.util
 
-import com.github.markoveljovic.jetbrainshackaton.analysis.model.CodeLocation
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.psi.*
 
 fun PsiElement.isInsideLoop(): Boolean {
-    var p = parent
-    while (p != null) {
-        if (p is KtForExpression || p is KtWhileExpression || p is KtDoWhileExpression) {
-            return true
+    return generateSequence(this.parent) { it.parent }
+        .any {
+            it is KtForExpression ||
+                    it is KtWhileExpression ||
+                    it is KtDoWhileExpression
         }
-        p = p.parent
-    }
-    return false
 }
 
-fun PsiElement.location(): CodeLocation {
-    val file = containingFile
-    val doc = file.viewProvider.document
-    val line = doc?.getLineNumber(textOffset)?.plus(1) ?: -1
-
-    return CodeLocation(
-        filePath = file.virtualFile?.path ?: "<unknown>",
-        line = line
-    )
+fun PsiElement.lineNumber(): Int {
+    val file = containingFile ?: return -1
+    val document = file.viewProvider.document ?: return -1
+    return document.getLineNumber(textOffset) + 1
 }

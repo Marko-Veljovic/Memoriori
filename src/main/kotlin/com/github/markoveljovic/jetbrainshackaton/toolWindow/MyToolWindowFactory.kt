@@ -3,44 +3,69 @@ package com.github.markoveljovic.jetbrainshackaton.toolWindow
 import com.github.markoveljovic.jetbrainshackaton.analysis.controller.AnalysisController
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.wm.*
-import com.intellij.psi.PsiManager
-import com.intellij.ui.components.JBLabel
-import com.intellij.ui.components.JBPanel
-import com.intellij.ui.content.ContentFactory
+import com.intellij.openapi.ui.SimpleToolWindowPanel
+import com.intellij.openapi.wm.ToolWindow
+import com.intellij.openapi.wm.ToolWindowFactory
+import com.intellij.psi.PsiDocumentManager
+import com.intellij.ui.components.ActionLink
+import com.intellij.ui.components.JBScrollPane
+import com.intellij.ui.components.JBTextArea
 import java.awt.BorderLayout
-import javax.swing.JButton
+import javax.swing.JPanel
 
 class MyToolWindowFactory : ToolWindowFactory {
 
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
 
-        val controller = AnalysisController()
-        val output = JBLabel("")
+        val panel = SimpleToolWindowPanel(true, true)
+        val contentPanel = JPanel(BorderLayout())
 
-        val panel = JBPanel<JBPanel<*>>(BorderLayout()).apply {
-            add(JButton("Analyze current file").apply {
-                addActionListener {
-                    val psiFile = FileEditorManager.getInstance(project)
-                        .selectedFiles
-                        .firstOrNull()
-                        ?.let { PsiManager.getInstance(project).findFile(it) }
+        val outputArea = JBTextArea()
+        outputArea.isEditable = false
 
-                    if (psiFile == null) {
-                        output.text = "No file selected"
-                        return@addActionListener
-                    }
+        val scrollPane = JBScrollPane(outputArea)
 
-                    val results = controller.analyze(psiFile)
-                    output.text = "Findings: ${results.size}"
-                }
-            }, BorderLayout.NORTH)
+        val analyzeLink = ActionLink("▶ Analyze current file") {
+            outputArea.text = ""
 
-            add(output, BorderLayout.CENTER)
+            val editor = FileEditorManager.getInstance(project).selectedTextEditor
+            if (editor == null) {
+                outputArea.text = "No active editor."
+                return@ActionLink
+            }
+
+            val psiFile = PsiDocumentManager
+                .getInstance(project)
+                .getPsiFile(editor.document)
+
+            if (psiFile == null) {
+                outputArea.text = "No PSI file found."
+                return@ActionLink
+            }
+
+            val controller = AnalysisController()
+            val results = controller.analyze(psiFile)
+
+            if (results.isEmpty()) {
+                outputArea.text = "No issues detected."
+                return@ActionLink
+            }
+
+            results.forEach { (patternId, explanation) ->
+                outputArea.append("🔍 Pattern: $patternId\n")
+                outputArea.append(explanation)
+                outputArea.append("\n\n-------------------------\n\n")
+            }
         }
 
-        toolWindow.contentManager.addContent(
-            ContentFactory.getInstance().createContent(panel, null, false)
-        )
+        contentPanel.add(analyzeLink, BorderLayout.NORTH)
+        contentPanel.add(scrollPane, BorderLayout.CENTER)
+
+        panel.setContent(contentPanel)
+
+        val content = toolWindow.contentManager.factory
+            .createContent(panel, "", false)
+
+        toolWindow.contentManager.addContent(content)
     }
 }
